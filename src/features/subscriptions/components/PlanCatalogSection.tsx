@@ -18,6 +18,8 @@ import {
   Sparkles,
   Clock,
   ChevronsUpDown,
+  LayoutGrid,
+  List,
 } from "lucide-react";
 import { Badge, Button, Card } from "@/components/common";
 import type {
@@ -42,11 +44,34 @@ export interface PlanCatalogSectionProps {
   busyPlanId?: string | null;
 }
 
+function formatIntervalTabLabel(interval: string): string {
+  switch (interval) {
+    case "MONTHLY":
+      return "1 Month";
+    case "QUARTERLY":
+      return "3 Months";
+    case "SIX_MONTHS":
+      return "6 Months";
+    case "YEARLY":
+      return "1 Year";
+    default:
+      return interval.replace("_", " ");
+  }
+}
+
+const INTERVAL_ORDER: Record<string, number> = {
+  MONTHLY: 1,
+  QUARTERLY: 2,
+  SIX_MONTHS: 3,
+  YEARLY: 4,
+  CUSTOM: 5,
+};
+
 function formatDurationLabel(days: number, interval: string): string {
   if (interval === "MONTHLY" || days === 30) return "1 Month (30 Days)";
   if (interval === "QUARTERLY" || days === 90) return "3 Months (90 Days)";
   if (interval === "SIX_MONTHS" || days === 180) return "6 Months (180 Days)";
-  if (interval === "YEARLY" || days >= 360) return "12 Months (365 Days)";
+  if (interval === "YEARLY" || days >= 360) return "1 Year (365 Days)";
   return `${days} Days`;
 }
 
@@ -66,10 +91,13 @@ export function PlanCatalogSection({
   busyPlanId = null,
 }: PlanCatalogSectionProps) {
   const [intervalFilter, setIntervalFilter] = useState<string>("ALL");
+  const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
   const [showCompareMatrix, setShowCompareMatrix] = useState(false);
 
-  const intervals = Array.from(new Set(plans.map((p) => p.billingInterval)));
+  const intervals = Array.from(new Set(plans.map((p) => p.billingInterval))).sort(
+    (a, b) => (INTERVAL_ORDER[a] ?? 99) - (INTERVAL_ORDER[b] ?? 99)
+  );
   const visiblePlans =
     intervalFilter === "ALL"
       ? plans
@@ -168,47 +196,214 @@ export function PlanCatalogSection({
   };
 
   const gridContainerClass =
-    visiblePlans.length === 2
-      ? "grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7 max-w-5xl mx-auto items-stretch"
-      : visiblePlans.length === 1
-        ? "grid grid-cols-1 max-w-lg mx-auto"
-        : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto items-stretch";
+    visiblePlans.length === 1
+      ? "grid grid-cols-1 max-w-lg mx-auto"
+      : visiblePlans.length === 2
+        ? "grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7 max-w-5xl mx-auto items-stretch"
+        : visiblePlans.length >= 4
+          ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 max-w-7xl mx-auto items-stretch"
+          : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto items-stretch";
 
-  const showIntervalFilters = plans.length > 3 && intervals.length > 1;
+  const showIntervalFilters = intervals.length > 1;
 
   return (
     <div className="space-y-8">
-      {showIntervalFilters && (
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => setIntervalFilter("ALL")}
-            className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide uppercase border transition-all cursor-pointer ${
-              intervalFilter === "ALL"
-                ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                : "bg-surface text-text-secondary border-border hover:border-primary/40"
-            }`}
-          >
-            All Billing Cycles
-          </button>
-          {intervals.map((interval) => (
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface/95 backdrop-blur-xs border border-border rounded-2xl p-3 shadow-xs">
+        {showIntervalFilters ? (
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
-              key={interval}
               type="button"
-              onClick={() => setIntervalFilter(interval)}
-              className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide uppercase border transition-all cursor-pointer ${
-                intervalFilter === interval
-                  ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                  : "bg-surface text-text-secondary border-border hover:border-primary/40"
+              onClick={() => setIntervalFilter("ALL")}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold tracking-wide transition-all cursor-pointer ${
+                intervalFilter === "ALL"
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "bg-background-secondary text-text-secondary hover:text-text-primary"
               }`}
             >
-              {interval.replace("_", " ")}
+              All Plans ({plans.length})
             </button>
-          ))}
+            {intervals.map((interval) => (
+              <button
+                key={interval}
+                type="button"
+                onClick={() => setIntervalFilter(interval)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold tracking-wide transition-all cursor-pointer ${
+                  intervalFilter === interval
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "bg-background-secondary text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                {formatIntervalTabLabel(interval)}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="text-xs font-semibold text-text-secondary px-2">
+            Showing {visiblePlans.length} active plan{visiblePlans.length === 1 ? "" : "s"}
+          </div>
+        )}
+
+        <div className="inline-flex items-center gap-1 self-end sm:self-auto bg-background-secondary p-1 rounded-xl border border-border">
+          <button
+            type="button"
+            onClick={() => setViewMode("cards")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              viewMode === "cards"
+                ? "bg-surface text-text-primary shadow-2xs"
+                : "text-text-muted hover:text-text-primary"
+            }`}
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span>Cards</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("list")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              viewMode === "list"
+                ? "bg-surface text-text-primary shadow-2xs"
+                : "text-text-muted hover:text-text-primary"
+            }`}
+          >
+            <List className="w-3.5 h-3.5" />
+            <span>Listing</span>
+          </button>
+        </div>
+      </div>
+
+      {viewMode === "list" && (
+        <div className="space-y-3">
+          {visiblePlans.map((plan, index) => {
+            const isCurrent =
+              currentPlanId === plan.id &&
+              (currentSubscription?.status === "ACTIVE" ||
+                currentSubscription?.status === "PAST_DUE");
+            const action = getPlanAction(plan);
+            const hasComparePrice = Boolean(
+              plan.originalPriceMinor && plan.originalPriceMinor > plan.priceMinor
+            );
+            const savingsPercent = hasComparePrice
+              ? Math.round(
+                  ((plan.originalPriceMinor! - plan.priceMinor) /
+                    plan.originalPriceMinor!) *
+                    100
+                )
+              : 0;
+            const tierIndex = String(index + 1).padStart(2, "0");
+
+            return (
+              <div
+                key={plan.id}
+                className={`rounded-2xl bg-surface border p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 transition-all ${
+                  isCurrent || plan.isPopular
+                    ? "border-primary/50 ring-1 ring-primary/15 shadow-sm"
+                    : "border-border shadow-2xs hover:border-border-hover"
+                }`}
+              >
+                <div className="space-y-2 max-w-xl">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
+                      TIER {tierIndex} • {formatIntervalTabLabel(plan.billingInterval)}
+                    </span>
+                    {isCurrent && (
+                      <Badge variant="success" size="sm">
+                        Current Plan
+                      </Badge>
+                    )}
+                    {plan.isPopular && !isCurrent && (
+                      <Badge variant="brand" size="sm">
+                        {plan.label || "Most Popular"}
+                      </Badge>
+                    )}
+                    <Badge variant="neutral" size="sm">
+                      {formatDurationLabel(plan.durationDays, plan.billingInterval)}
+                    </Badge>
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-display font-extrabold text-text-primary">
+                    {plan.name}
+                  </h3>
+                  {plan.description && (
+                    <p className="text-xs text-text-secondary leading-relaxed">
+                      {plan.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs shrink-0">
+                  <div className="px-3 py-2 rounded-xl bg-background-secondary border border-border">
+                    <span className="text-[10px] text-text-muted uppercase font-bold block">
+                      Listings
+                    </span>
+                    <strong className="font-data text-text-primary">
+                      {formatLimitValue(plan.limits.maxBusinessListings)}
+                    </strong>
+                  </div>
+                  <div className="px-3 py-2 rounded-xl bg-background-secondary border border-border">
+                    <span className="text-[10px] text-text-muted uppercase font-bold block">
+                      Products
+                    </span>
+                    <strong className="font-data text-text-primary">
+                      {formatLimitValue(plan.limits.maxProducts)}
+                    </strong>
+                  </div>
+                  <div className="px-3 py-2 rounded-xl bg-background-secondary border border-border">
+                    <span className="text-[10px] text-text-muted uppercase font-bold block">
+                      RFQ / Mo
+                    </span>
+                    <strong className="font-data text-text-primary">
+                      {formatLimitValue(plan.limits.maxEnquiriesPerMonth)}
+                    </strong>
+                  </div>
+                  <div className="px-3 py-2 rounded-xl bg-background-secondary border border-border">
+                    <span className="text-[10px] text-text-muted uppercase font-bold block">
+                      Contacts
+                    </span>
+                    <strong className="font-data text-text-primary">
+                      {formatLimitValue(plan.limits.maxContacts)}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="flex sm:flex-row lg:flex-col items-center sm:justify-between lg:items-end gap-3 shrink-0 min-w-[180px]">
+                  <div className="text-left lg:text-right">
+                    <div className="flex items-baseline gap-2 lg:justify-end">
+                      <span className="text-2xl font-extrabold font-data text-primary">
+                        {formatInrMinor(plan.priceMinor, plan.currency)}
+                      </span>
+                      {hasComparePrice && (
+                        <span className="text-xs line-through text-text-muted font-data">
+                          {formatInrMinor(plan.originalPriceMinor!, plan.currency)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-text-muted">
+                      Est. {formatInrMinor(plan.totalPriceMinor, plan.currency)} incl.{" "}
+                      {(plan.gstRateBps / 100).toFixed(0)}% GST
+                      {savingsPercent > 0 ? ` • Save ${savingsPercent}%` : ""}
+                    </p>
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant={action.variant}
+                    size="md"
+                    className="font-bold whitespace-nowrap"
+                    isLoading={busyPlanId === plan.id}
+                    disabled={Boolean(busyPlanId && busyPlanId !== plan.id)}
+                    onClick={() => onSelectPlan(plan, action.mode)}
+                    rightIcon={action.icon}
+                  >
+                    {action.label}
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
       {/* Signature Mercora Architectural Plan Cards */}
+      {viewMode === "cards" && (
       <div className={gridContainerClass}>
         {visiblePlans.map((plan, index) => {
           const isCurrent =
@@ -595,6 +790,7 @@ export function PlanCatalogSection({
           );
         })}
       </div>
+      )}
 
       {/* Collapsible Full System Entitlement Matrix */}
       {visiblePlans.length > 1 && (

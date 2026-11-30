@@ -31,7 +31,6 @@ import {
 import { useAbortableFetch } from "@/lib/hooks/useAbortableFetch";
 import { useUIStore } from "@/lib/store/ui-store";
 import { extractErrorMessage } from "@/lib/http/client";
-import { AddBusinessModal } from "@/features/businesses/components/AddBusinessModal";
 import {
   cancelSubscription,
   downgradeSubscription,
@@ -50,7 +49,6 @@ import {
   formatSubscriptionDate,
   getSubscriptionBadgeVariant,
 } from "@/features/subscriptions/utils/razorpay-checkout";
-import { PlanCatalogSection } from "@/features/subscriptions/components/PlanCatalogSection";
 
 function BusinessSubscriptionContent() {
   const router = useRouter();
@@ -63,7 +61,6 @@ function BusinessSubscriptionContent() {
   const [overview, setOverview] = useState<BusinessSubscriptionOverview | null>(null);
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [history, setHistory] = useState<SubscriptionRecord[]>([]);
-  const [isAddBizOpen, setIsAddBizOpen] = useState(false);
 
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -94,24 +91,6 @@ function BusinessSubscriptionContent() {
       if (match) setDowngradeTarget(match);
     }
   }, [searchParams, plans, downgradeTarget]);
-
-  const handleSelectPlan = (
-    plan: SubscriptionPlan,
-    mode: "purchase" | "renew" | "upgrade" | "downgrade"
-  ) => {
-    if (mode === "downgrade") {
-      setDowngradeTarget(plan);
-      return;
-    }
-
-    const bizQuery = overview?.selectedBusiness?.id
-      ? `&businessId=${encodeURIComponent(overview.selectedBusiness.id)}`
-      : "";
-
-    router.push(
-      `/subscription/checkout?planId=${encodeURIComponent(plan.id)}&mode=${mode}${bizQuery}`
-    );
-  };
 
   const handleConfirmDowngrade = async () => {
     if (!downgradeTarget) return;
@@ -207,13 +186,12 @@ function BusinessSubscriptionContent() {
 
               <div className="flex items-center gap-2.5 flex-wrap">
                 <Button
-                  type="button"
                   variant="outline"
                   size="sm"
                   leftIcon={<Plus className="w-3.5 h-3.5" />}
-                  onClick={() => setIsAddBizOpen(true)}
+                  asChild
                 >
-                  Add Business
+                  <Link href="/businesses/add">Add Business</Link>
                 </Button>
                 <Button
                   type="button"
@@ -239,13 +217,13 @@ function BusinessSubscriptionContent() {
                       </span>
                       <div className="flex items-center gap-2.5 mt-1 flex-wrap">
                         <h2 className="text-xl font-black text-text-primary">
-                          {sub ? sub.planSnapshot.name : "Free Tier (No Paid Subscription)"}
+                          {sub ? sub.planSnapshot.name : "No Active Subscription"}
                         </h2>
                         <Badge
-                          variant={getSubscriptionBadgeVariant(sub?.status || "FREE")}
+                          variant={getSubscriptionBadgeVariant(sub?.status || "NONE")}
                           size="sm"
                         >
-                          {sub?.status || "FREE"}
+                          {sub?.status || "INACTIVE"}
                         </Badge>
                       </div>
                       {sub && (
@@ -365,12 +343,15 @@ function BusinessSubscriptionContent() {
                       </div>
                     </>
                   ) : (
-                    <div className="p-4 rounded-xl bg-background-secondary border border-border text-xs text-text-secondary space-y-2">
+                    <div className="p-4 rounded-xl bg-background-secondary border border-border text-xs text-text-secondary space-y-3">
                       <p>
-                        Your business is currently on the default Free tier. Select a subscription
-                        plan below to unlock featured listings, expanded product limits, and higher
-                        monthly enquiry quotas.
+                        Your account does not have an active subscription plan. Select a 6-Month
+                        or 1-Year subscription plan on our pricing page to unlock business
+                        listings, product catalogs, and monthly buyer enquiry quotas.
                       </p>
+                      <Button variant="primary" size="sm" asChild>
+                        <Link href="/pricing">View Plans &amp; Subscribe</Link>
+                      </Button>
                     </div>
                   )}
                 </CardContent>
@@ -414,9 +395,11 @@ function BusinessSubscriptionContent() {
                         },
                       ].map((row) => {
                         const pct =
-                          row.limit <= 0
-                            ? 20
-                            : Math.min(100, Math.round((row.used / row.limit) * 100));
+                          row.limit < 0
+                            ? 100
+                            : row.limit === 0
+                              ? 0
+                              : Math.min(100, Math.round((row.used / row.limit) * 100));
                         return (
                           <div key={row.label} className="space-y-1">
                             <div className="flex items-center justify-between">
@@ -452,25 +435,6 @@ function BusinessSubscriptionContent() {
                   )}
                 </CardContent>
               </Card>
-            </div>
-
-            {/* Available Plans */}
-            <div className="space-y-4">
-              <div>
-                <h2 className="text-lg font-extrabold text-text-primary">
-                  Available Subscription Plans
-                </h2>
-                <p className="text-xs text-text-muted mt-0.5">
-                  Upgrade immediately with automatic unused-period credit, or schedule a downgrade
-                  for your next renewal cycle.
-                </p>
-              </div>
-              <PlanCatalogSection
-                plans={plans}
-                currentSubscription={sub}
-                isAuthenticated={true}
-                onSelectPlan={handleSelectPlan}
-              />
             </div>
 
             {/* Subscription History */}
@@ -537,15 +501,6 @@ function BusinessSubscriptionContent() {
         ) : null}
       </main>
 
-      <AddBusinessModal
-        isOpen={isAddBizOpen}
-        onClose={() => setIsAddBizOpen(false)}
-        onBusinessCreated={() => {
-          setIsAddBizOpen(false);
-          load();
-        }}
-      />
-
       <ConfirmationDialog
         open={Boolean(downgradeTarget)}
         onOpenChange={(open) => !open && setDowngradeTarget(null)}
@@ -568,7 +523,7 @@ function BusinessSubscriptionContent() {
         open={cancelModalOpen}
         onOpenChange={setCancelModalOpen}
         title="Cancel Subscription at Period End"
-        description="Your business will retain paid features until the current subscription expiry date, after which entitlements revert to the Free tier. No automatic charges will occur."
+        description="Your business will retain paid features until the current subscription expiry date, after which paid subscription access ends. No automatic charges will occur."
         confirmLabel="Confirm Cancellation"
         variant="danger"
         isLoading={isCancelling}

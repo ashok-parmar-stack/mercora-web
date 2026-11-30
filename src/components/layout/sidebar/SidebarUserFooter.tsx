@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { APP_CONFIG } from "@/config/app.config";
 
 interface SidebarUserFooterProps {
   user?: any;
@@ -11,7 +12,7 @@ interface SidebarUserFooterProps {
 export function SidebarUserFooter({ isCollapsed }: SidebarUserFooterProps) {
   if (isCollapsed) {
     return (
-      <div className="flex flex-col items-center py-2" title="Mercora · System Online">
+      <div className="flex flex-col items-center py-2" title={`${APP_CONFIG.appName} · Online`}>
         <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[#2B1220] animate-pulse" />
       </div>
     );
@@ -22,11 +23,11 @@ export function SidebarUserFooter({ isCollapsed }: SidebarUserFooterProps) {
       <div className="flex items-center gap-2 min-w-0">
         <div className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0 animate-pulse" />
         <span className="text-[11px] font-semibold text-white/90 truncate">
-          Enterprise Engine
+          {APP_CONFIG.appName}
         </span>
       </div>
       <span className="font-mono text-[10px] text-white/50 flex-shrink-0">
-        v2.4 Online
+        {APP_CONFIG.isProduction ? "Live" : APP_CONFIG.environment}
       </span>
     </div>
   );

@@ -26,7 +26,6 @@ import {
 } from "@/features/businesses/types/business.types";
 import { SavedBusinessesDrawer } from "@/features/saved-businesses/components/SavedBusinessesDrawer";
 import { ContactInquiryModal } from "@/features/enquiries/components/ContactInquiryModal";
-import { AddBusinessModal } from "@/features/businesses/components/AddBusinessModal";
 import { getDirectoryEmptyMessage } from "@/config/messages";
 import { SlidersHorizontal, X } from "lucide-react";
 
@@ -71,13 +70,12 @@ export function BusinessesDiscoveryClient({
 
   const { savedIds, isSaved, toggleSave } = useSavedBusinesses();
   const [isSavedDrawerOpen, setIsSavedDrawerOpen] = useState(false);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [showMobileFilter, setShowMobileFilter] = useState(false);
   const [inquiryBusiness, setInquiryBusiness] = useState<Business | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.search.includes("action=add")) {
-      setIsAddModalOpen(true);
+      window.location.replace("/businesses/add");
     }
   }, []);
 
@@ -350,15 +348,6 @@ export function BusinessesDiscoveryClient({
           businessName={inquiryBusiness.name}
         />
       )}
-
-      <AddBusinessModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onBusinessCreated={() => {
-          useTaxonomyStore.getState().invalidateTaxonomy();
-          refresh();
-        }}
-      />
 
       <Footer />
     </div>

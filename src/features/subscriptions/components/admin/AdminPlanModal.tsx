@@ -396,12 +396,25 @@ export function AdminPlanModal({
           <Select
             label="Billing Interval"
             value={billingInterval}
-            onChange={(e) => setBillingInterval(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value;
+              setBillingInterval(next);
+              const defaultDays: Record<string, string> = {
+                MONTHLY: "30",
+                QUARTERLY: "90",
+                SIX_MONTHS: "180",
+                YEARLY: "365",
+              };
+              if (defaultDays[next]) {
+                setDurationDays(defaultDays[next]);
+                setFeatureGroups(deriveMercoraSystemGroups(limits, Number(defaultDays[next])));
+              }
+            }}
             options={[
-              { value: "MONTHLY", label: "Monthly" },
-              { value: "QUARTERLY", label: "Quarterly" },
-              { value: "SIX_MONTHS", label: "6 Months" },
-              { value: "YEARLY", label: "Yearly" },
+              { value: "MONTHLY", label: "Monthly (30 Days)" },
+              { value: "QUARTERLY", label: "Quarterly (90 Days)" },
+              { value: "SIX_MONTHS", label: "6 Months (180 Days)" },
+              { value: "YEARLY", label: "1 Year (365 Days)" },
               { value: "CUSTOM", label: "Custom" },
             ]}
           />

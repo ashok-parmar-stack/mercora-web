@@ -99,20 +99,6 @@ export function Header({ savedCount = 0 }: HeaderProps) {
           <div className="hidden sm:flex items-center gap-2 shrink-0">
             {isAuth ? (
               <div className="flex items-center gap-2">
-                {canAccessAdmin && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    leftIcon={<ShieldCheck className="w-4 h-4 text-primary shrink-0" />}
-                    className="hidden xl:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border-border bg-surface text-text-secondary hover:text-primary hover:bg-surface-hover hover:border-primary/40 transition-colors shadow-2xs select-none"
-                    asChild
-                  >
-                    <Link href="/admin" title="Open Admin Console">
-                      Admin Console
-                    </Link>
-                  </Button>
-                )}
-
                 {/* Proper User Profile Dropdown Menu */}
                 <DropdownMenu
                   align="right"

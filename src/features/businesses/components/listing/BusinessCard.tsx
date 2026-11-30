@@ -20,18 +20,6 @@ import {
 } from "lucide-react";
 import { Business } from "../../types/business.types";
 
-const CATEGORY_IMAGES: Record<string, string> = {
-  export: "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=800&q=80",
-  importer: "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=800&q=80",
-  logistics: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=800&q=80",
-  "freight-forwarder": "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
-  manufacture: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
-  wholesaler: "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=800&q=80",
-  "trading-company": "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=800&q=80",
-  distributor: "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=800&q=80",
-  default: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80",
-};
-
 export interface BusinessCardProps {
   business: Business;
   isSaved?: boolean;
@@ -51,11 +39,7 @@ export function BusinessCard({
   const [internalSaved, setInternalSaved] = useState(Boolean(controlledIsSaved));
 
   const categoryType = (business.businessType || business.category || "").toLowerCase();
-  const matchedKey =
-    Object.keys(CATEGORY_IMAGES).find((k) => categoryType.includes(k)) || "default";
-
-  const defaultImage = CATEGORY_IMAGES[matchedKey] || CATEGORY_IMAGES.default;
-  const [imgSrc, setImgSrc] = useState(business.imageUrl || defaultImage);
+  const [imgSrc, setImgSrc] = useState(business.imageUrl || "");
 
   useEffect(() => {
     if (controlledIsSaved !== undefined) {
@@ -64,8 +48,8 @@ export function BusinessCard({
   }, [controlledIsSaved]);
 
   useEffect(() => {
-    setImgSrc(business.imageUrl || defaultImage);
-  }, [business.imageUrl, defaultImage]);
+    setImgSrc(business.imageUrl || "");
+  }, [business.imageUrl]);
 
   const saved = controlledIsSaved !== undefined ? controlledIsSaved : internalSaved;
 
@@ -116,16 +100,22 @@ export function BusinessCard({
     >
       {/* 1. Cover Image Banner */}
       <div className="relative h-44 w-full bg-background-secondary overflow-hidden">
-        <Image
-          src={imgSrc}
-          alt={business.name}
-          fill
-          unoptimized
-          loading="eager"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
-          onError={() => setImgSrc(defaultImage)}
-        />
+        {imgSrc ? (
+          <Image
+            src={imgSrc}
+            alt={business.name}
+            fill
+            unoptimized
+            loading="eager"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            onError={() => setImgSrc("")}
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#2B1220] via-[#4A1730] to-[#7F1D3F]/90 text-white/80">
+            <AvatarIcon className="w-10 h-10 opacity-75" />
+          </div>
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10" />
 
         {/* Top-Left: Verification Pill Badge */}

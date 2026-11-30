@@ -211,7 +211,7 @@ export default function AdminProfilePage() {
           initialName={user?.name || "Administrator"}
           initialEmail={user?.email || ""}
           initialPhone={user?.phone || ""}
-          initialCompany="Mercora Enterprise Global"
+          initialCompany=""
           initialDesignation={activePersona.roleName}
           initialBio=""
           initialTimezone={getUserTimezone()}

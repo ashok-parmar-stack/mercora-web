@@ -8,9 +8,6 @@ import { BusinessBadge } from "../shared/BusinessBadge";
 import { Button } from "@/components/common";
 import { APP_HEADERS } from "@/config/headers.config";
 
-const DEFAULT_BANNER_IMAGE =
-  "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80";
-
 export interface BusinessProfileHeaderProps {
   business: Business;
   activeTab: string;
@@ -30,10 +27,10 @@ export function BusinessProfileHeader({
   onContactClick,
   onShareClick,
 }: BusinessProfileHeaderProps) {
-  const [bannerSrc, setBannerSrc] = useState(business.imageUrl || DEFAULT_BANNER_IMAGE);
+  const [bannerSrc, setBannerSrc] = useState(business.imageUrl || "");
 
   useEffect(() => {
-    setBannerSrc(business.imageUrl || DEFAULT_BANNER_IMAGE);
+    setBannerSrc(business.imageUrl || "");
   }, [business.imageUrl]);
 
   const tabs = [
@@ -47,16 +44,20 @@ export function BusinessProfileHeader({
     <div className="bg-surface rounded-3xl border border-border shadow-xs overflow-hidden">
       {/* Cover / Banner Image */}
       <div className="relative h-48 sm:h-64 w-full bg-sidebar-bg overflow-hidden">
-        <Image
-          src={bannerSrc}
-          alt={business.name}
-          fill
-          unoptimized
-          priority
-          sizes="100vw"
-          onError={() => setBannerSrc(DEFAULT_BANNER_IMAGE)}
-          className="object-cover"
-        />
+        {bannerSrc ? (
+          <Image
+            src={bannerSrc}
+            alt={business.name}
+            fill
+            unoptimized
+            priority
+            sizes="100vw"
+            onError={() => setBannerSrc("")}
+            className="object-cover"
+          />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-[#150610] via-[#2B1220] to-[#7F1D3F]" />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/15 to-transparent" />
       </div>
 
