@@ -21,16 +21,17 @@ function getApiOrigin() {
 
 const apiOrigin = getApiOrigin();
 const isDevelopment = process.env.NODE_ENV === 'development';
+const isVercel = Boolean(process.env.VERCEL);
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${isDevelopment ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "img-src 'self' data: blob: https://images.unsplash.com https://cdn.razorpay.com https://*.google.com https://*.googleusercontent.com https://*.neon.tech https://*.aws.neon.tech https://*.amazonaws.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
-  "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://maps.google.com https://www.google.com https://*.google.com",
+  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${isVercel ? ' https://vercel.live' : ''}${isDevelopment ? " 'unsafe-eval'" : ''}`,
+  `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com${isVercel ? ' https://vercel.live' : ''}`,
+  `img-src 'self' data: blob: https://images.unsplash.com https://cdn.razorpay.com https://*.google.com https://*.googleusercontent.com https://*.neon.tech https://*.aws.neon.tech https://*.amazonaws.com${isVercel ? ' https://vercel.live https://vercel.com' : ''}`,
+  `font-src 'self' data: https://fonts.gstatic.com${isVercel ? ' https://vercel.live' : ''}`,
+  `frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://maps.google.com https://www.google.com https://*.google.com${isVercel ? ' https://vercel.live' : ''}`,
   "object-src 'none'",
-  `connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.neon.tech https://*.aws.neon.tech https://*.amazonaws.com${apiOrigin ? ` ${apiOrigin}` : ''}${isDevelopment ? ' ws: http://localhost:*' : ''}`,
+  `connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.neon.tech https://*.aws.neon.tech https://*.amazonaws.com${apiOrigin ? ` ${apiOrigin}` : ''}${isVercel ? ' https://vercel.live wss://ws-us3.pusher.com' : ''}${isDevelopment ? ' ws: http://localhost:*' : ''}`,
   "media-src 'self' data: blob: https://*.neon.tech https://*.aws.neon.tech https://*.amazonaws.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
