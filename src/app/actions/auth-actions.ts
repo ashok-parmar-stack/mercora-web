@@ -31,9 +31,33 @@ export async function loginServerAction(payload: {
     );
 
     if (res.status >= 400) {
+      const apiMsg =
+        typeof res.data === 'object' && res.data?.message
+          ? Array.isArray(res.data.message)
+            ? res.data.message.join(', ')
+            : String(res.data.message)
+          : undefined;
+
+      if (res.status === 404) {
+        return {
+          success: false,
+          error:
+            apiMsg ||
+            'Authentication service not found (404). Verify INTERNAL_BACKEND_URL / NEXT_PUBLIC_API_URL.',
+        };
+      }
+
+      if (res.status >= 500) {
+        const reqId = res.data?.requestId ? ` [requestId: ${res.data.requestId}]` : '';
+        return {
+          success: false,
+          error: `${apiMsg || `Authentication server error (${res.status}).`}${reqId}`,
+        };
+      }
+
       return {
         success: false,
-        error: res.data?.message || 'Invalid credentials or login failed.',
+        error: apiMsg || 'Invalid credentials or login failed.',
       };
     }
 
