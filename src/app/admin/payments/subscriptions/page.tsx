@@ -266,8 +266,8 @@ export default function AdminSubscriptionsPage() {
         }}
         searchPlaceholder="Search business name, user email, or ID..."
         filterSlot={
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="w-40">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center gap-2 w-full lg:w-auto">
+            <div className="w-full sm:w-40">
               <Select
                 selectSize="sm"
                 value={status}
@@ -285,7 +285,7 @@ export default function AdminSubscriptionsPage() {
                 ]}
               />
             </div>
-            <div className="w-44">
+            <div className="w-full sm:w-44">
               <Select
                 selectSize="sm"
                 value={planId}

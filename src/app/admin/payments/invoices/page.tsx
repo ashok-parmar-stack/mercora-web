@@ -168,7 +168,7 @@ export default function AdminInvoicesPage() {
         }}
         searchPlaceholder="Search invoice number, business, or GSTIN..."
         filterSlot={
-          <div className="w-44">
+          <div className="w-full sm:w-44">
             <Select
               selectSize="sm"
               value={status}

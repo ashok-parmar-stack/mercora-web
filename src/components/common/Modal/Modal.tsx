@@ -41,12 +41,12 @@ export const Modal: React.FC<ModalProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        className={`${maxWidthClasses[effectiveMaxWidth]} p-6 sm:p-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] shadow-2xl max-h-[90vh] overflow-y-auto`}
+        className={`${maxWidthClasses[effectiveMaxWidth]} p-4 sm:p-7 rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] shadow-2xl max-h-[90vh] overflow-y-auto`}
       >
         {(title || description) && (
           <DialogHeader className={!title ? "sr-only" : "mb-4 text-left"}>
             {title && (
-              <DialogTitle className="text-xl font-bold text-[var(--text-primary)] tracking-tight">
+              <DialogTitle className="text-lg sm:text-xl font-bold text-[var(--text-primary)] tracking-tight pr-6">
                 {title}
               </DialogTitle>
             )}

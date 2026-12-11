@@ -273,9 +273,9 @@ export function AdminTransactionsView({
         }}
         searchPlaceholder="Search Razorpay order/payment ID, business, or email..."
         filterSlot={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center gap-2 w-full lg:w-auto">
             {!fixedStatus && (
-              <div className="w-40">
+              <div className="w-full sm:w-40">
                 <Select
                   selectSize="sm"
                   value={status}
@@ -294,7 +294,7 @@ export function AdminTransactionsView({
                 />
               </div>
             )}
-            <div className="w-36">
+            <div className="w-full sm:w-36">
               <Select
                 selectSize="sm"
                 value={method}
@@ -311,7 +311,7 @@ export function AdminTransactionsView({
                 ]}
               />
             </div>
-            <div className="w-44">
+            <div className="w-full sm:w-44">
               <Select
                 selectSize="sm"
                 value={planId}
@@ -325,7 +325,7 @@ export function AdminTransactionsView({
                 ]}
               />
             </div>
-            <div className="w-36">
+            <div className="w-full sm:w-36">
               <Input
                 inputSize="sm"
                 type="date"
@@ -337,7 +337,7 @@ export function AdminTransactionsView({
                 }}
               />
             </div>
-            <div className="w-36">
+            <div className="w-full sm:w-36">
               <Input
                 inputSize="sm"
                 type="date"

@@ -157,7 +157,7 @@ export default function AdminRefundsPage() {
         }}
         searchPlaceholder="Search refund ID, payment ID, or business..."
         filterSlot={
-          <div className="w-44">
+          <div className="w-full sm:w-44">
             <Select
               selectSize="sm"
               value={status}

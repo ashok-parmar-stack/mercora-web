@@ -48,8 +48,27 @@ export function BusinessFilters({
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
+  const selectedTypes =
+    filters.businessType && filters.businessType !== "all"
+      ? filters.businessType
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean)
+      : [];
+
+  const isTypeSelected = (name: string, slug?: string) =>
+    selectedTypes.some(
+      (t) =>
+        t.toLowerCase() === name.toLowerCase() ||
+        (slug ? t.toLowerCase() === slug.toLowerCase() : false)
+    );
+
   const toggleBusinessType = (type: string) => {
-    onFilterChange({ businessType: filters.businessType === type ? "all" : type });
+    const exists = selectedTypes.some((t) => t.toLowerCase() === type.toLowerCase());
+    const next = exists
+      ? selectedTypes.filter((t) => t.toLowerCase() !== type.toLowerCase())
+      : [...selectedTypes, type];
+    onFilterChange({ businessType: next.length > 0 ? next.join(",") : "all" });
   };
 
   const rootCategories = (
@@ -116,12 +135,13 @@ export function BusinessFilters({
       : []),
   ];
 
-  const activeFilterCount = [
-    filters.businessType !== "all",
-    filters.location !== "all",
-    filters.city !== "all",
-    filters.category !== "all",
-  ].filter(Boolean).length;
+  const activeFilterCount =
+    selectedTypes.length +
+    [
+      filters.location !== "all",
+      filters.city !== "all",
+      filters.category !== "all",
+    ].filter(Boolean).length;
 
   return (
     <aside className="w-full bg-surface rounded-2xl border border-border p-5 shadow-xs space-y-5">
@@ -161,11 +181,7 @@ export function BusinessFilters({
                 key={cat.id || cat.slug}
                 label={cat.name}
                 count={cat.businessCount ?? 0}
-                checked={
-                  filters.businessType === cat.name ||
-                  filters.businessType === cat.slug ||
-                  filters.businessType.toLowerCase() === cat.name.toLowerCase()
-                }
+                checked={isTypeSelected(cat.name, cat.slug)}
                 onSelect={() => toggleBusinessType(cat.name)}
               />
             ))

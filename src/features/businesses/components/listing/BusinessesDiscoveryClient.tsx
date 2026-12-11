@@ -93,11 +93,27 @@ export function BusinessesDiscoveryClient({
     });
   }
   if (filters.businessType && filters.businessType !== "all") {
-    activeFilterPills.push({
-      key: "businessType",
-      label: `Category: ${filters.businessType}`,
-      onClear: () => setFilters((prev) => ({ ...prev, businessType: "all" })),
-    });
+    const selectedTypes = filters.businessType
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+    for (const typeName of selectedTypes) {
+      activeFilterPills.push({
+        key: `businessType:${typeName}`,
+        label: `Category: ${typeName}`,
+        onClear: () =>
+          setFilters((prev) => {
+            const remaining = prev.businessType
+              .split(",")
+              .map((t) => t.trim())
+              .filter((t) => t && t.toLowerCase() !== typeName.toLowerCase());
+            return {
+              ...prev,
+              businessType: remaining.length > 0 ? remaining.join(",") : "all",
+            };
+          }),
+      });
+    }
   }
   if (filters.location && filters.location !== "all") {
     activeFilterPills.push({
@@ -158,7 +174,7 @@ export function BusinessesDiscoveryClient({
           </div>
 
           {/* Right Column: Business Results */}
-          <div className="flex-1 w-full space-y-6">
+          <div className="flex-1 min-w-0 w-full space-y-6">
             {/* Results Toolbar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
               <div className="flex items-center gap-2.5">
@@ -176,7 +192,7 @@ export function BusinessesDiscoveryClient({
                 )}
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 {/* Mobile Filter Button */}
                 <Button
                   type="button"
@@ -190,7 +206,7 @@ export function BusinessesDiscoveryClient({
                 </Button>
 
                 {/* Sort Selector Dropdown */}
-                <div className="w-48">
+                <div className="flex-1 sm:flex-none sm:w-48 min-w-[160px]">
                   <Select
                     value={filters.sortBy}
                     selectSize="sm"

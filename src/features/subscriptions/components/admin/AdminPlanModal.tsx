@@ -311,7 +311,7 @@ export function AdminPlanModal({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {systemPresets.map((preset) => {
               const selected = appliedPresetCode === preset.code;
               return (
@@ -366,7 +366,7 @@ export function AdminPlanModal({
           rows={2}
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <Input
             label="Compare MRP (₹, optional)"
             type="number"
@@ -476,7 +476,7 @@ export function AdminPlanModal({
             </Button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <Input
               label="Max Listings"
               type="number"

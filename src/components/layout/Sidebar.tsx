@@ -68,15 +68,15 @@ export const Sidebar: React.FC = () => {
 
   const handleGroupMouseEnter = (id: string) => {
     if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+    if (pinnedGroup && pinnedGroup !== id) return;
     setHoveredGroup(id);
   };
 
   const handleGroupMouseLeave = () => {
     if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
-    if (pinnedGroup) return;
     hoverTimeoutRef.current = setTimeout(() => {
       setHoveredGroup(null);
-    }, 350);
+    }, 220);
   };
 
   useEffect(() => {
@@ -214,8 +214,13 @@ export const Sidebar: React.FC = () => {
                       onMouseLeave={handleGroupMouseLeave}
                       onPinClick={() => {
                         if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
-                        setPinnedGroup((prev) => (prev === entry.id ? null : entry.id));
-                        setHoveredGroup(entry.id);
+                        if (pinnedGroup === entry.id) {
+                          setPinnedGroup(null);
+                          setHoveredGroup(null);
+                        } else {
+                          setPinnedGroup(entry.id);
+                          setHoveredGroup(null);
+                        }
                       }}
                       onChildClick={() => {
                         if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);

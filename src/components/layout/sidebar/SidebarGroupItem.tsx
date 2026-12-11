@@ -136,9 +136,9 @@ export function SidebarGroupItem({
           >
             <div className="absolute -left-2 top-0 bottom-0 w-5 pointer-events-auto" />
             <div className="w-60 bg-surface-raised rounded-xl shadow-2xl border border-border py-2.5 px-2 animate-in fade-in slide-in-from-left-2 duration-150">
-              <div className="px-2.5 py-1 text-[11px] font-semibold text-text-primary uppercase tracking-wider border-b border-border mb-1.5 flex items-center justify-between">
-                <span>{entry.label}</span>
-                <div className="flex items-center gap-1.5">
+              <div className="px-2.5 py-1 text-[11px] font-semibold text-text-primary uppercase tracking-wider border-b border-border mb-1.5 flex items-center justify-between gap-2">
+                <span className="truncate">{entry.label}</span>
+                <div className="flex items-center gap-1.5 shrink-0">
                   {isPinned && (
                     <span className="text-[9px] px-1 py-0.2 bg-primary/10 text-primary rounded font-semibold border border-primary/20">
                       Pinned
