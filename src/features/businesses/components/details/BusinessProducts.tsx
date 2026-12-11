@@ -44,17 +44,20 @@ export function BusinessProducts({ products, onEnquire }: BusinessProductsProps)
             className="group rounded-2xl border border-border bg-surface overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col"
           >
             <div className="relative h-44 w-full bg-background-secondary overflow-hidden">
-              <Image
-                src={
-                  product.imageUrl ||
-                  "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80"
-                }
-                alt={product.name}
-                fill
-                unoptimized
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover group-hover:scale-105 transition-transform duration-300"
-              />
+              {product.imageUrl ? (
+                <Image
+                  src={product.imageUrl}
+                  alt={product.name}
+                  fill
+                  unoptimized
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-background-secondary to-surface-hover text-text-muted">
+                  <Package className="w-9 h-9 opacity-60" />
+                </div>
+              )}
             </div>
 
             <div className="p-4 flex-1 flex flex-col justify-between space-y-3">

@@ -19,6 +19,24 @@ interface SidebarGroupItemProps {
   onChildClick: () => void;
 }
 
+function isChildRouteActive(
+  childHref: string,
+  pathname: string | null,
+  siblings: Array<{ href: string }>,
+): boolean {
+  if (!pathname) return false;
+  if (pathname === childHref) return true;
+  if (childHref === "/admin" || childHref === "/admin/payments") return false;
+  if (!pathname.startsWith(`${childHref}/`)) return false;
+  // Do not mark a parent overview route (e.g. /admin/payments) active when a deeper sibling route matches
+  return !siblings.some(
+    (other) =>
+      other.href !== childHref &&
+      other.href.startsWith(`${childHref}/`) &&
+      (pathname === other.href || pathname.startsWith(`${other.href}/`))
+  );
+}
+
 export function SidebarGroupItem({
   entry,
   pathname,
@@ -40,8 +58,8 @@ export function SidebarGroupItem({
     bottom?: number;
   } | null>(null);
 
-  const isAnyChildActive = entry.children.some(
-    (c) => pathname === c.href || (c.href !== "/admin" && pathname?.startsWith(c.href))
+  const isAnyChildActive = entry.children.some((c) =>
+    isChildRouteActive(c.href, pathname, entry.children)
   );
 
   const isMenuOpen = isCollapsed && (isHovered || isPinned);
@@ -118,9 +136,9 @@ export function SidebarGroupItem({
           >
             <div className="absolute -left-2 top-0 bottom-0 w-5 pointer-events-auto" />
             <div className="w-60 bg-surface-raised rounded-xl shadow-2xl border border-border py-2.5 px-2 animate-in fade-in slide-in-from-left-2 duration-150">
-              <div className="px-2.5 py-1 text-[11px] font-semibold text-text-primary uppercase tracking-wider border-b border-border mb-1.5 flex items-center justify-between">
-                <span>{entry.label}</span>
-                <div className="flex items-center gap-1.5">
+              <div className="px-2.5 py-1 text-[11px] font-semibold text-text-primary uppercase tracking-wider border-b border-border mb-1.5 flex items-center justify-between gap-2">
+                <span className="truncate">{entry.label}</span>
+                <div className="flex items-center gap-1.5 shrink-0">
                   {isPinned && (
                     <span className="text-[9px] px-1 py-0.2 bg-primary/10 text-primary rounded font-semibold border border-primary/20">
                       Pinned
@@ -134,9 +152,11 @@ export function SidebarGroupItem({
               <div className="flex flex-col gap-0.5 max-h-[calc(100vh-140px)] overflow-y-auto">
                 {entry.children.map((child) => {
                   const ChildIcon = child.icon;
-                  const isChildActive =
-                    pathname === child.href ||
-                    (child.href !== "/admin" && pathname?.startsWith(child.href));
+                  const isChildActive = isChildRouteActive(
+                    child.href,
+                    pathname,
+                    entry.children
+                  );
 
                   return (
                     <Link
@@ -214,9 +234,11 @@ export function SidebarGroupItem({
         <div className="ml-3.5 pl-3 border-l border-white/15 flex flex-col gap-0.5 mt-1 pt-0.5 pb-1 animate-in fade-in duration-150">
           {entry.children.map((child) => {
             const ChildIcon = child.icon;
-            const isChildActive =
-              pathname === child.href ||
-              (child.href !== "/admin" && pathname?.startsWith(child.href));
+            const isChildActive = isChildRouteActive(
+              child.href,
+              pathname,
+              entry.children
+            );
 
             return (
               <Link

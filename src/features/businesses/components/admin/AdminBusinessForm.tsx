@@ -268,6 +268,14 @@ export function AdminBusinessForm({
       setValidationError("Business Name is required.");
       return false;
     }
+    if (targetStep === 0 && establishedYear) {
+      const yr = Number(establishedYear);
+      const maxYr = new Date().getFullYear();
+      if (!Number.isInteger(yr) || yr < 1800 || yr > maxYr) {
+        setValidationError(`Established Year must be between 1800 and ${maxYr}.`);
+        return false;
+      }
+    }
     if (targetStep === 2 && (!city.trim() || !state.trim())) {
       setValidationError("City and State are required.");
       return false;
@@ -512,11 +520,27 @@ export function AdminBusinessForm({
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Input
+                    <Select
                       label="Established Year"
-                      type="number"
                       value={establishedYear}
                       onChange={(e) => setEstablishedYear(e.target.value)}
+                      options={(() => {
+                        const currentYr = new Date().getFullYear();
+                        const yrs: Array<{ value: string; label: string }> = [];
+                        for (let y = currentYr; y >= 1900; y--) {
+                          yrs.push({ value: String(y), label: String(y) });
+                        }
+                        if (
+                          establishedYear &&
+                          !yrs.some((o) => o.value === String(establishedYear))
+                        ) {
+                          yrs.unshift({
+                            value: String(establishedYear),
+                            label: String(establishedYear),
+                          });
+                        }
+                        return yrs;
+                      })()}
                     />
                     <Input
                       label="Employee Count"

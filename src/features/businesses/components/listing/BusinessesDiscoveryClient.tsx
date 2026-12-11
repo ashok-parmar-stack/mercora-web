@@ -26,7 +26,6 @@ import {
 } from "@/features/businesses/types/business.types";
 import { SavedBusinessesDrawer } from "@/features/saved-businesses/components/SavedBusinessesDrawer";
 import { ContactInquiryModal } from "@/features/enquiries/components/ContactInquiryModal";
-import { AddBusinessModal } from "@/features/businesses/components/AddBusinessModal";
 import { getDirectoryEmptyMessage } from "@/config/messages";
 import { SlidersHorizontal, X } from "lucide-react";
 
@@ -71,13 +70,12 @@ export function BusinessesDiscoveryClient({
 
   const { savedIds, isSaved, toggleSave } = useSavedBusinesses();
   const [isSavedDrawerOpen, setIsSavedDrawerOpen] = useState(false);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [showMobileFilter, setShowMobileFilter] = useState(false);
   const [inquiryBusiness, setInquiryBusiness] = useState<Business | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.search.includes("action=add")) {
-      setIsAddModalOpen(true);
+      window.location.replace("/businesses/add");
     }
   }, []);
 
@@ -95,11 +93,27 @@ export function BusinessesDiscoveryClient({
     });
   }
   if (filters.businessType && filters.businessType !== "all") {
-    activeFilterPills.push({
-      key: "businessType",
-      label: `Category: ${filters.businessType}`,
-      onClear: () => setFilters((prev) => ({ ...prev, businessType: "all" })),
-    });
+    const selectedTypes = filters.businessType
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+    for (const typeName of selectedTypes) {
+      activeFilterPills.push({
+        key: `businessType:${typeName}`,
+        label: `Category: ${typeName}`,
+        onClear: () =>
+          setFilters((prev) => {
+            const remaining = prev.businessType
+              .split(",")
+              .map((t) => t.trim())
+              .filter((t) => t && t.toLowerCase() !== typeName.toLowerCase());
+            return {
+              ...prev,
+              businessType: remaining.length > 0 ? remaining.join(",") : "all",
+            };
+          }),
+      });
+    }
   }
   if (filters.location && filters.location !== "all") {
     activeFilterPills.push({
@@ -160,7 +174,7 @@ export function BusinessesDiscoveryClient({
           </div>
 
           {/* Right Column: Business Results */}
-          <div className="flex-1 w-full space-y-6">
+          <div className="flex-1 min-w-0 w-full space-y-6">
             {/* Results Toolbar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
               <div className="flex items-center gap-2.5">
@@ -178,7 +192,7 @@ export function BusinessesDiscoveryClient({
                 )}
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 {/* Mobile Filter Button */}
                 <Button
                   type="button"
@@ -192,7 +206,7 @@ export function BusinessesDiscoveryClient({
                 </Button>
 
                 {/* Sort Selector Dropdown */}
-                <div className="w-48">
+                <div className="flex-1 sm:flex-none sm:w-48 min-w-[160px]">
                   <Select
                     value={filters.sortBy}
                     selectSize="sm"
@@ -350,15 +364,6 @@ export function BusinessesDiscoveryClient({
           businessName={inquiryBusiness.name}
         />
       )}
-
-      <AddBusinessModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onBusinessCreated={() => {
-          useTaxonomyStore.getState().invalidateTaxonomy();
-          refresh();
-        }}
-      />
 
       <Footer />
     </div>
