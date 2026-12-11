@@ -21,7 +21,9 @@ function getApiOrigin() {
 
 const apiOrigin = getApiOrigin();
 const isDevelopment = process.env.NODE_ENV === 'development';
-const isVercel = Boolean(process.env.VERCEL);
+const isVercel = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.VERCEL_URL,
+);
 
 const contentSecurityPolicy = [
   "default-src 'self'",
