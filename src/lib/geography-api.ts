@@ -25,16 +25,11 @@ import {
 export type { State, Country, District, SubDistrict };
 import axios from 'axios';
 import { AbortableRequestOptions, isAbortError } from './api-abort';
+import { getBackendApiBaseUrl } from './env';
 import { attachSessionRefreshInterceptor } from './http/session-refresh';
 
 const API_BASE =
-  typeof window !== 'undefined'
-    ? '/api'
-    : process.env.INTERNAL_BACKEND_URL
-      ? `${process.env.INTERNAL_BACKEND_URL.replace(/\/+$/, '')}/api`
-      : (process.env.NEXT_PUBLIC_API_URL && /^https?:\/\//i.test(process.env.NEXT_PUBLIC_API_URL))
-        ? process.env.NEXT_PUBLIC_API_URL
-        : 'http://127.0.0.1:5001/api';
+  typeof window !== 'undefined' ? '/api' : getBackendApiBaseUrl();
 
 export const apiClient = axios.create({
   baseURL: API_BASE,

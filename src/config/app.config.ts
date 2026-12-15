@@ -1,9 +1,11 @@
+import { env } from "@/lib/env";
+
 export const APP_CONFIG = {
   appName: process.env.NEXT_PUBLIC_APP_NAME || "Mercora",
-  appUrl: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:9000",
-  apiUrl: process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:5001/api",
+  appUrl: env.appUrl,
+  apiUrl: env.apiUrl,
   environment: process.env.NODE_ENV || "development",
-  isProduction: process.env.NODE_ENV === "production",
+  isProduction: env.isProduction,
   pagination: {
     defaultPageSize: 12,
     adminDefaultPageSize: 10,

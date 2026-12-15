@@ -1,5 +1,6 @@
 import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from "axios";
 import { isAbortError } from "@/lib/api-abort";
+import { getInternalBackendUrl } from "@/lib/env";
 import { attachSessionRefreshInterceptor } from "@/lib/http/session-refresh";
 
 export class HttpClientError extends Error {
@@ -60,9 +61,7 @@ export function resolveApiUrl(endpoint: string): string {
   if (typeof window !== "undefined") {
     return `/api/${clean}`;
   }
-  const rawBase = process.env.INTERNAL_BACKEND_URL || "http://127.0.0.1:5001";
-  const cleanBase = rawBase.replace(/\/api\/?$/, "").replace(/\/+$/, "");
-  return `${cleanBase}/api/${clean}`;
+  return `${getInternalBackendUrl()}/api/${clean}`;
 }
 
 export function createHttpClient(

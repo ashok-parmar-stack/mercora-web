@@ -1,5 +1,5 @@
 import React from "react";
-import { getInternalBackendUrl } from "@/app/actions/action-helpers";
+import { getInternalBackendUrl } from "@/lib/env";
 import { BusinessesDiscoveryClient } from "@/features/businesses/components/listing/BusinessesDiscoveryClient";
 import {
   Business,

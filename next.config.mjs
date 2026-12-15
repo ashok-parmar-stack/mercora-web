@@ -6,17 +6,21 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 function getApiOrigin() {
-  try {
-    if (process.env.NEXT_PUBLIC_API_URL) {
-      return new URL(process.env.NEXT_PUBLIC_API_URL).origin;
+  const candidates = [
+    process.env.NEXT_PUBLIC_API_URL,
+    process.env.INTERNAL_BACKEND_URL,
+  ];
+  for (const raw of candidates) {
+    const clean = raw?.replace(/^["']|["']$/g, '').trim();
+    if (clean && /^https?:\/\//i.test(clean)) {
+      try {
+        return new URL(clean).origin;
+      } catch {
+        // Ignore malformed URL and try next candidate
+      }
     }
-    if (process.env.INTERNAL_BACKEND_URL) {
-      return new URL(process.env.INTERNAL_BACKEND_URL).origin;
-    }
-    return null;
-  } catch {
-    return null;
   }
+  return null;
 }
 
 const apiOrigin = getApiOrigin();

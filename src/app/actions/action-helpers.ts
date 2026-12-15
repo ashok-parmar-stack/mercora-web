@@ -1,19 +1,6 @@
-export function getInternalBackendUrl(): string {
-  const sanitize = (val?: string) => val?.replace(/^["']|["']$/g, '').trim();
+import { getInternalBackendUrl } from '@/lib/env';
 
-  const internal = sanitize(process.env.INTERNAL_BACKEND_URL);
-  if (internal && /^https?:\/\//i.test(internal)) {
-    return internal.replace(/\/+$/, '');
-  }
-
-  const publicApi = sanitize(process.env.NEXT_PUBLIC_API_URL);
-  if (publicApi && /^https?:\/\//i.test(publicApi)) {
-    return publicApi.replace(/\/api\/?$/i, '').replace(/\/+$/, '');
-  }
-
-  // Fallback to local NestJS backend port 5001
-  return 'http://127.0.0.1:5001';
-}
+export { getInternalBackendUrl };
 
 export function formatActionError(err: any): string {
   if (err.code === 'ECONNREFUSED' || err.message?.includes('ECONNREFUSED')) {
