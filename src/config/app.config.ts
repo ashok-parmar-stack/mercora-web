@@ -1,4 +1,4 @@
-import { env } from "@/lib/env";
+import { env } from "../lib/env";
 
 export const APP_CONFIG = {
   appName: process.env.NEXT_PUBLIC_APP_NAME || "Mercora",
